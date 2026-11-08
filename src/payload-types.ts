@@ -72,6 +72,10 @@ export interface Config {
     concepts: Concept;
     locations: Location;
     'knowledge-documents': KnowledgeDocument;
+    assignments: Assignment;
+    departments: Department;
+    positions: Position;
+    'admin-grants': AdminGrant;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,12 +83,21 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    users: {
+      assignments: 'assignments';
+      adminGrants: 'admin-grants';
+    };
     groups: {
       users: 'users';
       concepts: 'concepts';
+      assignments: 'assignments';
+      adminGrants: 'admin-grants';
     };
     concepts: {
       locations: 'locations';
+    };
+    departments: {
+      positions: 'positions';
     };
   };
   collectionsSelect: {
@@ -93,6 +106,10 @@ export interface Config {
     concepts: ConceptsSelect<false> | ConceptsSelect<true>;
     locations: LocationsSelect<false> | LocationsSelect<true>;
     'knowledge-documents': KnowledgeDocumentsSelect<false> | KnowledgeDocumentsSelect<true>;
+    assignments: AssignmentsSelect<false> | AssignmentsSelect<true>;
+    departments: DepartmentsSelect<false> | DepartmentsSelect<true>;
+    positions: PositionsSelect<false> | PositionsSelect<true>;
+    'admin-grants': AdminGrantsSelect<false> | AdminGrantsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -141,6 +158,17 @@ export interface User {
   id: number;
   name: string;
   group: number | Group;
+  role: 'mise-admin' | 'group-admin' | 'concept-admin' | 'location-admin' | 'user';
+  assignments?: {
+    docs?: (number | Assignment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  adminGrants?: {
+    docs?: (number | AdminGrant)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -168,6 +196,7 @@ export interface User {
 export interface Group {
   id: number;
   name: string;
+  handle: string;
   users?: {
     docs?: (number | User)[];
     hasNextPage?: boolean;
@@ -175,6 +204,16 @@ export interface Group {
   };
   concepts?: {
     docs?: (number | Concept)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  assignments?: {
+    docs?: (number | Assignment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  adminGrants?: {
+    docs?: (number | AdminGrant)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -206,6 +245,81 @@ export interface Location {
   name: string;
   address?: string | null;
   concept: number | Concept;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "assignments".
+ */
+export interface Assignment {
+  id: number;
+  user?: (number | null) | User;
+  position: number | Position;
+  scope:
+    | {
+        relationTo: 'groups';
+        value: number | Group;
+      }
+    | {
+        relationTo: 'concepts';
+        value: number | Concept;
+      }
+    | {
+        relationTo: 'locations';
+        value: number | Location;
+      };
+  group: number | Group;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "positions".
+ */
+export interface Position {
+  id: number;
+  name: string;
+  departments?: (number | Department)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "departments".
+ */
+export interface Department {
+  id: number;
+  name: string;
+  positions?: {
+    docs?: (number | Position)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "admin-grants".
+ */
+export interface AdminGrant {
+  id: number;
+  user: number | User;
+  scope:
+    | {
+        relationTo: 'groups';
+        value: number | Group;
+      }
+    | {
+        relationTo: 'concepts';
+        value: number | Concept;
+      }
+    | {
+        relationTo: 'locations';
+        value: number | Location;
+      };
+  group: number | Group;
   updatedAt: string;
   createdAt: string;
 }
@@ -283,6 +397,22 @@ export interface PayloadLockedDocument {
         value: number | KnowledgeDocument;
       } | null)
     | ({
+        relationTo: 'assignments';
+        value: number | Assignment;
+      } | null)
+    | ({
+        relationTo: 'departments';
+        value: number | Department;
+      } | null)
+    | ({
+        relationTo: 'positions';
+        value: number | Position;
+      } | null)
+    | ({
+        relationTo: 'admin-grants';
+        value: number | AdminGrant;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null);
@@ -335,6 +465,9 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   group?: T;
+  role?: T;
+  assignments?: T;
+  adminGrants?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -359,8 +492,11 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface GroupsSelect<T extends boolean = true> {
   name?: T;
+  handle?: T;
   users?: T;
   concepts?: T;
+  assignments?: T;
+  adminGrants?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -391,6 +527,49 @@ export interface LocationsSelect<T extends boolean = true> {
  * via the `definition` "knowledge-documents_select".
  */
 export interface KnowledgeDocumentsSelect<T extends boolean = true> {
+  group?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "assignments_select".
+ */
+export interface AssignmentsSelect<T extends boolean = true> {
+  user?: T;
+  position?: T;
+  scope?: T;
+  group?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "departments_select".
+ */
+export interface DepartmentsSelect<T extends boolean = true> {
+  name?: T;
+  positions?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "positions_select".
+ */
+export interface PositionsSelect<T extends boolean = true> {
+  name?: T;
+  departments?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "admin-grants_select".
+ */
+export interface AdminGrantsSelect<T extends boolean = true> {
+  user?: T;
+  scope?: T;
   group?: T;
   updatedAt?: T;
   createdAt?: T;

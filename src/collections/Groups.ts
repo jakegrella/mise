@@ -14,6 +14,12 @@ export const Groups: CollectionConfig = {
       unique: false, // two companies could have the same name
     },
     {
+      name: 'handle',
+      type: 'text',
+      required: true,
+      unique: true,
+    },
+    {
       name: 'users',
       type: 'join',
       collection: 'users',
@@ -23,6 +29,18 @@ export const Groups: CollectionConfig = {
       name: 'concepts',
       type: 'join',
       collection: 'concepts',
+      on: 'group',
+    },
+    {
+      name: 'assignments',
+      type: 'join',
+      collection: 'assignments',
+      on: 'group',
+    },
+    {
+      name: 'adminGrants',
+      type: 'join',
+      collection: 'admin-grants',
       on: 'group',
     },
   ],

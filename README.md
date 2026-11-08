@@ -1,10 +1,14 @@
-# Payload Blank Template
+Mise is an app that helps businesses keep their documents organized and their workforce informed.
 
-This template comes configured with the bare minimum to get started on anything you need.
+# Technology
+
+- [Payload CMS](https://payloadcms.com)
+- PostgresSQL
+- Vercel
 
 ## Quick start
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+This project is deployed via Vercel.
 
 ## Quick Start - local setup
 
@@ -17,8 +21,7 @@ After you click the `Deploy` button above, you'll want to have standalone copy o
 ### Development
 
 1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
-
+2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `DATABASE_URL` to your `.env`.
 3. `pnpm install && pnpm dev` to install dependencies and start the dev server
 4. open `http://localhost:3000` to open the app in your browser
 
@@ -30,18 +33,46 @@ The Payload config is tailored specifically to the needs of most websites. It is
 
 ### Collections
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
+- #### [Users](src/collections/Users.ts) (Authentication)
 
   Users are auth-enabled collections that have access to the admin panel.
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+  For additional help, see the Payload [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
 
-- #### Media
+- #### [Groups](src/collections/Groups.ts)
+
+  Groups are business units that manage multiple Concepts under unified leadership.
+
+- #### [Concepts](src/collections/Concepts.ts)
+
+  Concepts are individual business units owned by a Group.
+
+- #### [Locations](src/collections/Locations.ts)
+
+  Locations are the physical properties where a Concept serves patrons.
+
+- #### Plan Templates
+
+  Plan Templates are templates used to create User Plans. This type was created to help organize employee onboarding, but a Plan Template can be created for any work that needs a structure to combine and track a User’s progress in reviewing Knowledge Documents. Plan Templates define their own targeting: each has a scope (Group, Concept, or Location), an optional Position filter, linked Knowledge Documents, and a trigger (auto-apply on new Assignment or manual opt-in). Admins will only be able to create Plan Templates within the scope that they have access.
+
+- #### [Assignments](src/collections/AdminGrants.ts)
+
+  An Assignment supplies the facts to match against Plan Templates: the User, the Position, and the scope (Group, Concept, or Location). When a new Assignment is created, Mise finds every auto-apply Plan Template whose scope contains matching criteria. A User Plan is then generated from each match, with items being merged and deduped. An Assignment can be created without defining a User, which would be the case when there is an opening to be filled. A User can have multiple Assignments.
+
+  #### [Admin Grants](src/collections//AdminGrants.ts)
+
+  An Admin Grant is very similar to an Assignment in that it related a User to a Group, Concept, or Location. However, where an Assignment declares what a person does for a business, an Admin Grant determines what access a User has within Muse. An Admin Grant can be scoped to a Group, Concept, or Location, and that will allow the User to view, create, and update other Users with an Assignment scoped to the Group, Concept, or Location that their Admin Grant is scoped to, as well as Users with related Assignments. For example, a User with a Concept-scoped Admin Grant would be considered a Concept Admin and can interact with any User that has an Assignment related to that same Concept or related to a Location that is related to the Concept.
+
+- #### [Positions](src/collections/Positions.ts)
+
+  A Position is the name of the job function that a User holds within a Group. A Position is directly related to an Assignment. Positions are created by (Group, Concept, or Location) admins, not by Mise. A User can hold more than one Position. Positions will have a name property, as well as a property to signify if a Group considers this Position as part of the management chain. Positions could be Cook, Busier, or Server, for example.
+
+- #### [Departments](src/collections//Departments.ts)
+
+  Departments are labels on a Position. A Position can be linked to multiple Departments.
+
+- #### [Media](src/collections/Media.ts)
 
   This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
 
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for more information.
