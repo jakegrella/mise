@@ -1,11 +1,18 @@
+import isAdmin from '@/access/collection/isAdmin'
+import isAdminOrSelf from '@/access/collection/isAdminOrSelf'
 import type { CollectionConfig } from 'payload'
 
 export const Locations: CollectionConfig = {
   slug: 'locations',
+  access: {
+    read: isAdminOrSelf,
+    create: isAdmin,
+    update: isAdmin,
+    delete: () => false, // TODO
+  },
   admin: {
     useAsTitle: 'name',
   },
-  auth: false,
   fields: [
     {
       name: 'name',

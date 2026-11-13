@@ -156,9 +156,11 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
-  name: string;
+  firstName: string;
+  lastName: string;
+  preferredFirstName?: string | null;
+  fullName?: string | null;
   group: number | Group;
-  role: 'mise-admin' | 'group-admin' | 'concept-admin' | 'location-admin' | 'user';
   assignments?: {
     docs?: (number | Assignment)[];
     hasNextPage?: boolean;
@@ -330,6 +332,31 @@ export interface AdminGrant {
 export interface KnowledgeDocument {
   id: number;
   group: number | Group;
+  scope:
+    | {
+        relationTo: 'groups';
+        value: number | Group;
+      }
+    | {
+        relationTo: 'concepts';
+        value: number | Concept;
+      }
+    | {
+        relationTo: 'locations';
+        value: number | Location;
+      };
+  intendedAudience?:
+    | (
+        | {
+            relationTo: 'departments';
+            value: number | Department;
+          }
+        | {
+            relationTo: 'positions';
+            value: number | Position;
+          }
+      )[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -463,9 +490,11 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-  name?: T;
+  firstName?: T;
+  lastName?: T;
+  preferredFirstName?: T;
+  fullName?: T;
   group?: T;
-  role?: T;
   assignments?: T;
   adminGrants?: T;
   updatedAt?: T;
@@ -528,6 +557,8 @@ export interface LocationsSelect<T extends boolean = true> {
  */
 export interface KnowledgeDocumentsSelect<T extends boolean = true> {
   group?: T;
+  scope?: T;
+  intendedAudience?: T;
   updatedAt?: T;
   createdAt?: T;
 }

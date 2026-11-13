@@ -63,6 +63,18 @@ The Payload config is tailored specifically to the needs of most websites. It is
 
   An Admin Grant is very similar to an Assignment in that it related a User to a Group, Concept, or Location. However, where an Assignment declares what a person does for a business, an Admin Grant determines what access a User has within Muse. An Admin Grant can be scoped to a Group, Concept, or Location, and that will allow the User to view, create, and update other Users with an Assignment scoped to the Group, Concept, or Location that their Admin Grant is scoped to, as well as Users with related Assignments. For example, a User with a Concept-scoped Admin Grant would be considered a Concept Admin and can interact with any User that has an Assignment related to that same Concept or related to a Location that is related to the Concept.
 
+  #### [Knowledge Documents](src/collections/KnowledgeDocuments.ts)
+
+  Knowledge Documents are the units of information that a Group is using Mise to manage and share with their employees. They are linked to an organization at the Group level instead of the Concept level so that the Knowledge Document does not need to be recreated for each Concept.
+
+  Users with an Admin Grant can create and edit Knowledge Documents with the same scope level as their Admin Grant (Group, Concept, or Location). A user with a higher scoped Admin Grant can “scope down” the Knowledge Document they create, meaning a User with a Group-scoped Admin Grant can give their new Knowledge Document a Location scope.
+
+  Knowledge Documents will also have an “intended audience” field which can be filled with multiple Departments and/or Positions. This will help distribute the Knowledge Document in Plan Templates/User Plans, like for onboarding.
+
+  Knowledge Documents exist in one of two states: published or unpublished. If a Knowledge Document is in an unpublished state, it will only be displayed to Users with a Group Admin or Concept Admin User Role.
+
+  There is a flag on Knowledge Documents to state if it is for management only, which will make it visible only to users who have an Assignment linked to a Position that is considered management.
+
 - #### [Positions](src/collections/Positions.ts)
 
   A Position is the name of the job function that a User holds within a Group. A Position is directly related to an Assignment. Positions are created by (Group, Concept, or Location) admins, not by Mise. A User can hold more than one Position. Positions will have a name property, as well as a property to signify if a Group considers this Position as part of the management chain. Positions could be Cook, Busier, or Server, for example.

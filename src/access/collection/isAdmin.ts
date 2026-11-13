@@ -1,65 +1,19 @@
 import type { Access, Where } from 'payload'
-import type { AdminGrant } from '@/payload-types'
+import getUserAdminGrants from '../utils/getUserAdminGrants'
+import isUserMiseAdmin from '../utils/isUserMiseAdmin'
 
-// determine if admin grant is a number or object
-// if admin grant is a number, it's the id, need to fetch the admin grant from the database
-const isAdminGrantNumber = (grant: number | AdminGrant) => typeof grant === 'number'
-const isAdminGrantObject = (grant: number | AdminGrant) =>
-  typeof grant === 'object' && !!grant && 'scope' in grant
-
-export const isAdminOrSelf: Access = async (accessArgs): Promise<boolean | Where> => {
-  const adminResult = await isAdmin(accessArgs)
-  if (adminResult) return adminResult
-
-  const selfResult = await isSelf(accessArgs)
-  if (selfResult) return selfResult
-
-  return false
-}
-
-export const isAdmin: Access = async ({ req: { user, payload } }): Promise<boolean | Where> => {
+const isAdmin: Access = async ({ req }): Promise<boolean | Where> => {
+  const { user, payload } = req
   // 🟡 deny access if no user present or user has no admin grants
-  if (!user || !user.adminGrants || !user.adminGrants.docs || user.adminGrants?.docs?.length === 0)
+  if (!user || !user.adminGrants || !user.adminGrants.docs || user.adminGrants.docs.length === 0)
     return false
 
-  const userAdminGrants = user.adminGrants.docs.filter(isAdminGrantObject)
-  // if any admin grant is a number, fetch admin grant from the database
-  const adminGrantsToFetch = user.adminGrants.docs.filter(isAdminGrantNumber)
-  if (adminGrantsToFetch.length > 0) {
-    const fetchedAdminGrants = await payload.find({
-      collection: 'admin-grants',
-      where: { id: { in: adminGrantsToFetch } },
-      depth: 0,
-    })
-    // add fetched admin grants to userAdminGrants
-    userAdminGrants.push(...fetchedAdminGrants.docs)
-  }
-
-  if (adminGrantsToFetch.length > 0) {
-    const fetchedAdminGrants = await payload.find({
-      collection: 'admin-grants',
-      where: { id: { in: adminGrantsToFetch } },
-      depth: 0,
-    })
-    userAdminGrants.push(...fetchedAdminGrants.docs)
-  }
-
-  // get Mise group info
-  const miseGroup = await payload.find({
-    collection: 'groups',
-    where: { handle: { equals: 'mise' } },
-    depth: 0,
-  })
+  const grants = user.adminGrants.docs
+  const userAdminGrants = await getUserAdminGrants(grants, payload)
 
   // 🟡 Mise admin
   // allow users with Mise-group-scoped admin grant to access everything
-  if (
-    userAdminGrants.some(
-      (grant) => grant.scope.relationTo === 'groups' && grant.scope.value === miseGroup.docs[0]?.id,
-    )
-  ) {
-    return true
-  }
+  if (await isUserMiseAdmin(userAdminGrants, payload)) return true
 
   // 🟡 group admin
   // allow users with group-scoped admin grants to access users within group
@@ -140,7 +94,4 @@ export const isAdmin: Access = async ({ req: { user, payload } }): Promise<boole
   return false
 }
 
-export const isSelf: Access = async ({ req: { user, payload } }): Promise<boolean | Where> => {
-  if (!user) return false
-  return { id: { equals: user.id } }
-}
+export default isAdmin

@@ -1,8 +1,15 @@
+import isAdmin from '@/access/collection/isAdmin'
+import isAdminOrSelf from '@/access/collection/isAdminOrSelf'
 import type { CollectionConfig } from 'payload'
 
 export const Assignments: CollectionConfig = {
   slug: 'assignments',
-  auth: false,
+  access: {
+    read: isAdminOrSelf,
+    create: isAdmin,
+    update: isAdmin,
+    delete: () => false, // TODO
+  },
   fields: [
     {
       name: 'user',
@@ -29,12 +36,6 @@ export const Assignments: CollectionConfig = {
       type: 'relationship',
       relationTo: 'groups',
       required: true,
-      defaultValue: ({ req }) => {
-        // if the user is a Mise admin, they can create assignments for any group
-        if (req.user?.role === 'mise-admin') return null
-        // users can only create assignments within their own group
-        return req.user?.group
-      },
     },
   ],
 }

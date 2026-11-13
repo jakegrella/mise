@@ -1,9 +1,14 @@
+import isAdmin from '@/access/collection/isAdmin'
+import isAdminOrSelf from '@/access/collection/isAdminOrSelf'
 import type { CollectionConfig } from 'payload'
 
 export const AdminGrants: CollectionConfig = {
   slug: 'admin-grants',
-  admin: {},
-  auth: false,
+  access: {
+    read: isAdminOrSelf,
+    create: isAdmin,
+    update: isAdmin,
+  },
   fields: [
     {
       name: 'user',
@@ -23,12 +28,6 @@ export const AdminGrants: CollectionConfig = {
       type: 'relationship',
       relationTo: 'groups',
       required: true,
-      defaultValue: ({ req }) => {
-        // if the user is a Mise admin, they can create admin grants for any group
-        if (req.user?.role === 'mise-admin') return null
-        // users can only create admin grants within their own group
-        return req.user?.group
-      },
     },
   ],
 }

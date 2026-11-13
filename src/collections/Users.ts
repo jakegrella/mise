@@ -1,4 +1,7 @@
-import { isAdmin, isAdminOrSelf } from '@/access'
+import isAdmin from '@/access/collection/isAdmin'
+import isAdminOrSelf from '@/access/collection/isAdminOrSelf'
+import isAdminOrSelfFieldLevel from '@/access/field/isAdminOrSelfFieldLevel'
+import isAdminFieldLevel from '@/access/field/isAdminFieldLevel'
 import type { CollectionConfig } from 'payload'
 
 export const Users: CollectionConfig = {
@@ -10,16 +13,69 @@ export const Users: CollectionConfig = {
     delete: () => false, // users cannot be deleted, but archived and hidden
   },
   admin: {
-    useAsTitle: 'name',
+    useAsTitle: 'fullName',
+    hidden: ({ user }) =>
+      // don't show collection to users with no admin grants
+      user && user.adminGrants && user.adminGrants.docs && user.adminGrants.docs.length === 0,
   },
   auth: true,
   fields: [
     // Email added by default
     {
-      name: 'name',
+      type: 'row',
+      fields: [
+        {
+          name: 'firstName',
+          type: 'text',
+          required: true,
+          access: {
+            create: isAdminFieldLevel,
+            update: isAdminFieldLevel,
+            read: isAdminOrSelfFieldLevel,
+          },
+        },
+        {
+          name: 'lastName',
+          type: 'text',
+          required: true,
+          access: {
+            create: isAdminFieldLevel,
+            update: isAdminFieldLevel,
+            read: isAdminOrSelfFieldLevel,
+          },
+        },
+      ],
+    },
+    {
+      name: 'preferredFirstName',
       type: 'text',
-      required: true,
-      unique: false, // two users could have the same name
+      access: {
+        create: isAdminOrSelfFieldLevel,
+        update: isAdminOrSelfFieldLevel,
+        read: isAdminOrSelfFieldLevel,
+      },
+    },
+    {
+      name: 'fullName',
+      type: 'text',
+      admin: {
+        hidden: true, // hide from manual editing
+      },
+      access: {
+        create: isAdminOrSelfFieldLevel,
+        update: isAdminOrSelfFieldLevel,
+        read: isAdminOrSelfFieldLevel,
+      },
+      hooks: {
+        beforeChange: [
+          ({ siblingData }) => {
+            if (siblingData.preferredFirstName || siblingData.firstName || siblingData.lastName) {
+              siblingData.fullName =
+                `${siblingData.preferredFirstName || siblingData.firstName || ''} ${siblingData.lastName || ''}`.trim()
+            }
+          },
+        ],
+      },
     },
     {
       name: 'group',
@@ -27,46 +83,29 @@ export const Users: CollectionConfig = {
       relationTo: 'groups',
       hasMany: false, // a user can only belong to one group
       required: true, // a user must belong to a group
-    },
-    {
-      name: 'role',
-      type: 'select',
-      required: true,
-      defaultValue: 'user',
-      options: [
-        {
-          label: 'Mise Admin',
-          value: 'mise-admin',
-        },
-        {
-          label: 'Group Admin',
-          value: 'group-admin',
-        },
-        {
-          label: 'Concept Admin',
-          value: 'concept-admin',
-        },
-        {
-          label: 'Location Admin',
-          value: 'location-admin',
-        },
-        {
-          label: 'User',
-          value: 'user',
-        },
-      ],
+      access: {
+        create: isAdminFieldLevel,
+        update: isAdminFieldLevel,
+        read: isAdminFieldLevel,
+      },
     },
     {
       name: 'assignments',
       type: 'join',
       collection: 'assignments',
       on: 'user',
+      access: {
+        read: isAdminOrSelfFieldLevel,
+      },
     },
     {
       name: 'adminGrants',
       type: 'join',
       collection: 'admin-grants',
       on: 'user',
+      access: {
+        read: isAdminOrSelfFieldLevel,
+      },
     },
   ],
 }
