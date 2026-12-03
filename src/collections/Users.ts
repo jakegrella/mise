@@ -1,15 +1,22 @@
-import isAdmin from '@/access/collection/isAdmin'
+import createIsAdmin from '@/access/collection/isAdmin'
 import isAdminOrSelf from '@/access/collection/isAdminOrSelf'
 import isAdminOrSelfFieldLevel from '@/access/field/isAdminOrSelfFieldLevel'
 import isAdminFieldLevel from '@/access/field/isAdminFieldLevel'
 import type { CollectionConfig } from 'payload'
 
+const isAdminUsers = createIsAdmin({
+  groups: { fieldPath: 'group' },
+  concepts: { fieldPath: 'assignments.scope', relatedLocationField: 'assignments.scope' },
+  locations: { fieldPath: 'assignments.scope' },
+})
+
 export const Users: CollectionConfig = {
   slug: 'users',
   access: {
     read: isAdminOrSelf,
-    create: isAdmin,
-    update: isAdminOrSelf,
+    create: isAdminUsers,
+    update: isAdminUsers,
+    // update: isAdminOrSelf,
     delete: () => false, // users cannot be deleted, but archived and hidden
   },
   admin: {

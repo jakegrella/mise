@@ -1,14 +1,21 @@
-import isAdmin from '@/access/collection/isAdmin'
-import isAdminOrSelf from '@/access/collection/isAdminOrSelf'
+// import isAdmin from '@/access/collection/isAdmin'
+// import isAdminOrSelf from '@/access/collection/isAdminOrSelf'
 import isMiseAdmin from '@/access/collection/isMiseAdmin'
+import isGroupAdmin from '@/access/collection/isGroupAdmin'
 import type { CollectionConfig } from 'payload'
 
+// TODO rename context to something better
 export const Groups: CollectionConfig = {
   slug: 'groups',
   access: {
-    read: isAdminOrSelf,
+    read: async (accessArgs) =>
+      (await isMiseAdmin(accessArgs)) || (await isGroupAdmin(accessArgs, 'id')),
+    // isGroupConceptAdmin ||
+    // isGroupLocationAdmin ||
+    // isGroupUser
+    // read: isAdminOrSelf(),
     create: isMiseAdmin,
-    update: isAdmin,
+    // update: isAdmin,
     delete: () => false, // TODO
   },
   admin: {

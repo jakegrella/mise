@@ -1,13 +1,17 @@
-import isAdmin from '@/access/collection/isAdmin'
+import createIsAdmin from '@/access/collection/isAdmin'
 import isAdminOrSelf from '@/access/collection/isAdminOrSelf'
 import type { CollectionConfig } from 'payload'
+
+const isAdminConcepts = createIsAdmin({
+  groups: { fieldPath: 'group' },
+})
 
 export const Concepts: CollectionConfig = {
   slug: 'concepts',
   access: {
     read: isAdminOrSelf,
-    create: isAdmin,
-    update: isAdmin,
+    create: isAdminConcepts,
+    update: isAdminConcepts,
     delete: () => false, // TODO
   },
   admin: {
