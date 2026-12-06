@@ -7,6 +7,8 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Allow Cloud Agent / container access via 127.0.0.1 as well as localhost
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   images: {
     localPatterns: [
       {
@@ -24,8 +26,10 @@ const nextConfig: NextConfig = {
     return webpackConfig
   },
   turbopack: {
-    root: path.resolve(dirname),
+    // Monorepo root so workspace packages resolve correctly
+    root: path.resolve(dirname, '../..'),
   },
+  transpilePackages: ['@mise/shared'],
 }
 
 export default withPayload(nextConfig, { devBundleServerPackages: false })
