@@ -52,6 +52,17 @@ pnpm generate:types
 - **Custom domains** — `apps/mobile/src/lib/tenant.ts` reads the web hostname so branding can later map `app.restaurant-group.com` to a Group. Native builds stay on the Mise brand until Group branding is wired from the API.
 - **CORS** — `@mise/cms` allows local Expo origins by default; add production hosts with `PAYLOAD_CORS_ORIGINS`.
 
+## Deploying the CMS to Vercel
+
+The Next/Payload app lives in `apps/cms`, so the Vercel project **Root Directory** must be `apps/cms` (not the repo root). Otherwise Vercel reports `NEXT_NO_VERSION` because the root `package.json` has no `next` dependency.
+
+1. Open the [mise project](https://vercel.com/jake-grellas-projects/mise) → **Settings** → **Build and Deployment**
+2. Set **Root Directory** to `apps/cms`
+3. Leave **Include files outside the root directory** enabled so the pnpm workspace / `@mise/shared` resolve
+4. Redeploy the latest commit
+
+Framework preset should stay **Next.js**. Install/build commands can remain the defaults once the root directory is set.
+
 ## Technology
 
 - [Payload CMS](https://payloadcms.com) + Next.js + Postgres
