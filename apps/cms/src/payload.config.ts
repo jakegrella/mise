@@ -19,6 +19,20 @@ import { Media } from './collections/Media'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const corsOrigins = [
+  process.env.PAYLOAD_CORS_ORIGINS,
+  // Expo web / Metro defaults for local employee app
+  'http://localhost:8081',
+  'http://localhost:19006',
+  'http://127.0.0.1:8081',
+  'http://127.0.0.1:19006',
+  process.env.NEXT_PUBLIC_SERVER_URL,
+  process.env.EXPO_PUBLIC_WEB_ORIGIN,
+]
+  .flatMap((value) => (value ? value.split(',') : []))
+  .map((value) => value.trim())
+  .filter(Boolean)
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -26,6 +40,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
+  cors: corsOrigins,
+  csrf: corsOrigins,
   collections: [
     Users,
     Groups,
